@@ -150,6 +150,12 @@
     it('render default state 1080×2340', () => {
       const cv = W.render(S().defaultState()); eq([cv.width, cv.height], [1080, 2340]);
     });
+    it('long answers in every row stay above the footer', () => {
+      const s = S().defaultState(), long = Array(80).fill('longword').join(' ');
+      s.answers.L12.s3 = long; s.answers.L12.s4 = long; s.answers.L13.year = long; s.answers.L13.month = long;
+      s.answers.L13.daily = [{ text: long, time: 'Morning' }, { text: long, time: 'Evening' }]; s.answers.L14.constraints = [long, long];
+      const cv = W.render(s); ok(cv._bottom <= 2240, 'bottom ' + cv._bottom);
+    });
     it('render with emoji', () => {
       const s = S().defaultState(); s.answers.L12.s3 = '🔥🔥 no more drifting 🌙'; W.render(s);
     });

@@ -93,3 +93,38 @@ html.reduced .flip.flipped .back{opacity:1}
 .sentence{font-family:var(--font-d);font-size:clamp(22px,6vw,27px);line-height:1.3;min-height:3.6em}
 .sentence .pre{color:var(--muted)}
 .sentence .utext{color:var(--lantern)}
+/* L11 boss-builder */
+.bossstage{display:grid;place-items:center;min-height:180px;border-radius:var(--radius);background:radial-gradient(circle,color-mix(in srgb,var(--lantern) 12%,transparent),transparent 70%)}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.sw{width:22px;height:22px;border-radius:50%;display:block}
+/* L12 press */
+.press{position:relative;border-radius:var(--radius);border:2px dashed var(--c);min-height:110px;padding:30px 12px 12px;transition:transform .6s var(--ease)}
+.press-top{position:absolute;left:10px;right:10px;top:-8px;height:16px;border-radius:6px;background:var(--c);transition:top .6s var(--ease)}
+.press-hint{color:var(--muted);font-size:14px;text-align:center}
+.press-hint[hidden]{display:none}
+.press.squeeze{transform:scaleY(.55)}
+.press.squeeze .press-top{top:40%}
+.glowline{display:grid;gap:4px;padding:14px 16px;border-radius:14px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface));font-family:var(--font-d);font-size:20px;line-height:1.3;box-shadow:0 0 24px color-mix(in srgb,var(--c) 22%,transparent);overflow-wrap:anywhere}
+.glowline small{font-family:var(--font-b);font-size:13px;color:var(--muted)}
+.glowline[hidden]{display:none}
+/* L13 pinch-zoom */
+.lensfig{height:230px;touch-action:none}
+.lensfig svg g{transition:transform .15s}
+.lenslabel{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--font-d);font-size:20px}
+.lensbox{display:grid;gap:10px}
+.lensrow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lensrow i{width:36px;height:36px;border-radius:50%;border:3px solid;justify-self:center}
+.lensrow small{display:block;font-size:13px;color:var(--muted)}
+.lensrow b{font-weight:500;overflow-wrap:anywhere}
+/* L14 ring-lock */
+.ringfig{aspect-ratio:1;max-width:340px;margin:0 auto;background:transparent;touch-action:manipulation}
+.ring{cursor:pointer;transition:opacity .3s}
+.ring.waiting{animation:ringpulse 1.4s ease-in-out infinite}
+.ring.locked{stroke-width:7}
+@keyframes ringpulse{50%{stroke-width:13px}}
+.ringcap{text-align:center;display:grid;gap:4px;min-height:4.5em}
+.ringcap small{color:var(--muted);font-size:14px}
+.ringcap b{font-family:var(--font-d);font-weight:600;font-size:19px}
+.sheet{display:grid;gap:12px;justify-items:center}
+.sheet img{width:min(100%,300px);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
