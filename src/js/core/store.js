@@ -34,7 +34,7 @@ FL.store = (function () {
     for (const k of Object.keys(over)) {
       const b = base[k], o = over[k];
       if (isObj(b) && isObj(o)) out[k] = merge(b, o);
-      else if (b !== undefined && o !== undefined && o !== null && typeof b !== typeof o) continue; // wrong type → keep default
+      else if (b !== undefined && b !== null && o !== undefined && o !== null && (typeof b !== typeof o || Array.isArray(b) !== Array.isArray(o))) continue; // wrong type → keep default
       else out[k] = o;
     }
     return out;

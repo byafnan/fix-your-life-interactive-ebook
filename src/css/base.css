@@ -1,0 +1,39 @@
+/* VOICE everyday, calm, bedtime
+   IDEA a night-walk trail map: 14 lantern stops winding up a hill, each level a stop
+   PICTURE the trail itself on home; each level's own large interactive figure
+   COLOUR deep pine night ground, pale moon ink, coral lantern accent, moonlight blue for "vision"
+   TYPE Fraunces (display) + Inter (text)
+   LAYOUT phone first: one column, sticky level header and footer; on wide screens a centred 560px column */
+:root{
+  color-scheme:dark;
+  --bg:#0f1c1a;--surface:#172825;--surface-2:#1f332f;--line:#2c4540;
+  --ink:#eef2ea;--muted:#a5b5ad;--lantern:#ff7a5c;--lantern-ink:#1a0d08;--moon:#9fd0ff;--fog:#5d7570;--good:#8fd3a8;
+  --radius:18px;--ease:cubic-bezier(.2,.7,.2,1);
+  --font-d:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-b:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){color-scheme:light;--bg:#edf2ec;--surface:#ffffff;--surface-2:#e2eae2;--line:#c5d3c8;--ink:#13221f;--muted:#4c5e57;--lantern:#c9412a;--lantern-ink:#ffffff;--moon:#1f5fa6;--fog:#8ea39b;--good:#2f7d4f}
+}
+:root[data-theme="light"]{color-scheme:light;--bg:#edf2ec;--surface:#ffffff;--surface-2:#e2eae2;--line:#c5d3c8;--ink:#13221f;--muted:#4c5e57;--lantern:#c9412a;--lantern-ink:#ffffff;--moon:#1f5fa6;--fog:#8ea39b;--good:#2f7d4f}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c1a;--surface:#172825;--surface-2:#1f332f;--line:#2c4540;--ink:#eef2ea;--muted:#a5b5ad;--lantern:#ff7a5c;--lantern-ink:#1a0d08;--moon:#9fd0ff;--fog:#5d7570;--good:#8fd3a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-b);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--font-d);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,9vw,44px)}
+h2{font-size:clamp(24px,6.5vw,30px)}
+h3{font-size:20px}
+p{margin:0 0 .8em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--moon);outline-offset:3px;border-radius:8px}
+.utext{overflow-wrap:anywhere;white-space:pre-wrap}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lantern) 55%,transparent)}50%{box-shadow:0 0 0 12px transparent}}
+.enter{animation:fadeIn .45s var(--ease) both}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.2s!important;animation-iteration-count:1!important;transition-duration:.2s!important}}
+html.reduced *,html.reduced *::before,html.reduced *::after{animation-duration:.2s!important;animation-iteration-count:1!important;transition-duration:.2s!important}

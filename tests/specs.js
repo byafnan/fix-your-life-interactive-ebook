@@ -27,6 +27,11 @@
       const s = S().load().state;
       eq(s.answers.L7.q5, ''); eq(s.xp, 3);
     });
+    it('null-default fields (lastShownDate) survive save/load', () => {
+      const s = S().defaultState(); s.tomorrow.lastShownDate = '2026-12-07';
+      S().save(s); eq(S().load().state.tomorrow.lastShownDate, '2026-12-07');
+      eq(S().importCode(S().exportCode(s)).tomorrow.lastShownDate, '2026-12-07');
+    });
     it('storage throwing → save false, load persistent false', () => {
       const g = Storage.prototype.getItem, st = Storage.prototype.setItem;
       Storage.prototype.getItem = () => { throw new Error('blocked'); };
