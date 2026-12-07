@@ -1,10 +1,10 @@
 # Fix Your Life
 
-[![tests](https://github.com/afnanamirruddin/fix-your-life-interactive-ebook/actions/workflows/tests.yml/badge.svg)](https://github.com/afnanamirruddin/fix-your-life-interactive-ebook/actions/workflows/tests.yml)
+[![tests](https://github.com/byafnan/fix-your-life-interactive-ebook/actions/workflows/tests.yml/badge.svg)](https://github.com/byafnan/fix-your-life-interactive-ebook/actions/workflows/tests.yml)
 
 A small interactive ebook you play rather than read. It has 14 short stops of a few minutes each. Every stop uses a different interaction (drag, flip, steer a boat, hold, flick a lantern, pinch to zoom…), so no two feel the same. The ideas come from Dan Koe's post ["How to fix your entire life in 1 day"](https://x.com/thedankoe/status/2010751592346030461). They are paraphrased and credited inside the book.
 
-**Read it:** https://afnanamirruddin.github.io/fix-your-life-interactive-ebook/
+**Read it:** https://byafnan.github.io/fix-your-life-interactive-ebook/
 
 It works on phones, tablets and computers, with touch, mouse or keyboard.
 
@@ -26,7 +26,7 @@ It works on phones, tablets and computers, with touch, mouse or keyboard.
 You need Python 3 and nothing else: no npm and no dependencies.
 
 ```
-git clone https://github.com/afnanamirruddin/fix-your-life-interactive-ebook.git
+git clone https://github.com/byafnan/fix-your-life-interactive-ebook.git
 cd fix-your-life-interactive-ebook
 python build.py              # src/ → dist/index.html, one self-contained file
 python -m http.server 8765   # then open http://localhost:8765/dist/index.html
