@@ -51,8 +51,10 @@ FL.levels[9] = (function () {
       if (lantern.hidden) return;
       const r = lantern.getBoundingClientRect(), fr = fig.getBoundingClientRect();
       const x = r.left - fr.left + r.width / 2, y = r.top - fr.top;
-      const anim = lantern.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-180px) scale(.6)', opacity: 0 }], { duration: ctx.reduced ? 250 : 900, easing: 'ease-out', fill: 'forwards' });
-      anim.onfinish = () => { lantern.hidden = true; anim.cancel(); lantern.lastChild.textContent = ''; };
+      const dur = ctx.reduced ? 250 : 900;
+      const anim = lantern.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-180px) scale(.6)', opacity: 0 }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+      // hide on a timer, not onfinish: a paused timeline (background tab) must not leave the lantern stuck on screen
+      FL.later(() => { lantern.hidden = true; anim.cancel(); lantern.lastChild.textContent = ''; }, dur + 30);
       if (!ctx.reduced) FL.later(() => burst(x, Math.max(20, y - 150)), 700);
       const next = _release(ctx.state); ctx.state.regretReleasedCount = next.regretReleasedCount; ctx.save();
       released++; ctx.xp(3);
