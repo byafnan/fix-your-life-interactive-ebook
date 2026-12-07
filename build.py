@@ -10,8 +10,7 @@ JS = ["core/store", "core/progress", "core/content", "core/gestures", "ui/shell"
 
 def read(p):
     if not p.exists():
-        print(f"warning: missing {p.relative_to(ROOT)}")
-        return ""
+        sys.exit(f"error: missing {p.relative_to(ROOT)}")  # never ship a book with a stop missing
     return p.read_text(encoding="utf-8")
 
 

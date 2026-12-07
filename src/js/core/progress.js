@@ -1,14 +1,11 @@
 window.FL = window.FL || {};
+/* Progress rules: which stops are unlocked, XP (each reward paid once), and the nightly prompt with its next-day check-in. */
 FL.progress = (function () {
   const XP_LEVEL = 50, XP_CARD = 5, LEVELS = 14;
   const clone = o => JSON.parse(JSON.stringify(o));
 
   function isUnlocked(state, n) { return n === 1 || state.progress.completed.includes(n - 1); }
 
-  function setCard(state, n, idx) {
-    const s = clone(state); s.progress.cardIndex[n] = idx; return s;
-  }
-  function addXp(state, k) { const s = clone(state); s.xp += k; return s; }
 
   /* mutating helpers for the live session state */
   function reachCard(state, n, i) {
@@ -70,5 +67,5 @@ FL.progress = (function () {
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
 
-  return { XP_LEVEL, XP_CARD, LEVELS, isUnlocked, setCard, addXp, reachCard, payOnce, completeLevel, endSession, shouldCheckin, recordCheckin, todayStr, _prompt };
+  return { XP_LEVEL, XP_CARD, LEVELS, isUnlocked, reachCard, payOnce, completeLevel, endSession, shouldCheckin, recordCheckin, todayStr, _prompt };
 })();

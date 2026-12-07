@@ -75,7 +75,7 @@ FL.levels[14] = (function () {
       const cv = FL.wallpaper.render(st);
       const url = cv.toDataURL('image/png');
       wrap.appendChild(h('img', { src: url, alt: 'Your game sheet wallpaper' }));
-      wrap.appendChild(h('p.muted', { text: 'Long-press the image to save it, then set it as your wallpaper.' }));
+      wrap.appendChild(h('p.muted', { text: 'Save the image (long-press on touch screens, right-click on a computer) and use it as a wallpaper.' }));
     } catch (e) { wrap.appendChild(h('p.muted', { text: 'Couldn’t draw the image here, but your answers are safe in the journal.' })); }
     return wrap;
   }

@@ -7,7 +7,7 @@ Source: Dan Koe, "How to fix your entire life in 1 day" (X article, 2026-01-12) 
 
 A personal, free, interactive ebook for one reader (the owner). Goal: become more productive and positive, let go of past regrets, and feel passionate about their work and research again. Reading the article didn't help: the ideas made sense but didn't stick. So this book turns every idea into something you **do and see**, in short sessions.
 
-**How it's used:** on a phone, in bed before sleep or in free moments, like scrolling. Sessions are 3–5 minutes. You can stop anywhere and it resumes where you left off.
+**How it's used:** on any device (phone, tablet or computer), in bed before sleep or in free moments, like scrolling. Sessions are 3–5 minutes. You can stop anywhere and it resumes where you left off.
 
 **What "fun" means to the owner:** sliders, drag-and-drop, animations, visualisations. Each level must use a **different** main mechanic. Repetition is the failure mode.
 
@@ -17,7 +17,7 @@ A personal, free, interactive ebook for one reader (the owner). Goal: become mor
 - Every idea from the article is taught in original, plain, short wording, with one interaction per idea.
 - The article's protocol questions (renumbered) are all included, reshaped for bedtime use.
 - Answers persist on the device, and progress resumes automatically.
-- The ending produces a personal "game sheet" image that can be saved as a phone wallpaper.
+- The ending produces a personal "game sheet" image that can be saved as a wallpaper.
 - A "carry into tomorrow" card ends each session. On the next open, the book asks how it went.
 
 ## Non-goals
@@ -110,11 +110,11 @@ The map stays. The game sheet is accessible from home and editable (it re-render
 
 ## Data (localStorage, one JSON key)
 
-`{ version, progress: {currentLevel, completed[], cardIndex}, xp, answers: {L1..L14 fields}, regretReleasedCount, tomorrow: {promptIndex, lastShownDate, checkins[]}, settings: {theme} }`
+`{ version, progress: {current, completed[], cardIndex, maxCard}, xp, xpKeys, answers: {L1..L14 fields}, regretReleasedCount, tomorrow: {promptIndex, lastShownDate, lastPrompt, checkins[]}, settings: {theme}, introSeen }`. The source of truth is `defaultState()` in `src/js/core/store.js`.
 
 ## Decisions settled after review (designer's calls, owner can override)
 
-1. **Storage.** Answers live in the site's localStorage, which survives redeploys. It is only lost in private windows or when site data is cleared. To guard against that loss, add **Backup / Restore** in Settings: copy all answers as a text code, or paste one back in. There's no server storage. The sheet is shown as an image for long-press save. Google Fonts load the type, with system fonts as a fallback.
+1. **Storage.** The book is hosted on GitHub Pages, and answers live in that site's localStorage, which survives redeploys. They are lost only in private windows, when site data is cleared, or when a browser evicts an unused site (Safari does this after 7 days unless the book is on the Home Screen). The app asks for persistent storage. To guard against loss anyway, **Backup / Restore** in Settings copies all answers as a text code, or pastes one back in. There's no server storage. The game sheet is shown as an image to save by long-press or right-click. Google Fonts load the type, with system fonts as a fallback.
 2. **Gesture variety.** No gesture type is used in back-to-back levels, and no level reuses another level's whole interaction. Final main gestures:
    - L1 drag-sort
    - L2 tap-flip

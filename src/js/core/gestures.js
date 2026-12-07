@@ -83,7 +83,8 @@ FL.gest = (function () {
       else if (ps.size === 1) cur = startScale * Math.pow(1.006, p.y0 - p.y);
       o.onScale && o.onScale(cur);
     };
-    const up = e => { ps.delete(e.pointerId); startScale = cur; base = 0; o.onEnd && o.onEnd(cur); };
+    // re-anchor the fingers still down, or the one-finger drag measures from where it started and the zoom jumps
+    const up = e => { ps.delete(e.pointerId); ps.forEach(q => { q.y0 = q.y; }); startScale = cur; base = 0; o.onEnd && o.onEnd(cur); };
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     return { set(s) { cur = s; startScale = s; }, off() { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); } };
   }

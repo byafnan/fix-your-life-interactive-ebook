@@ -3,7 +3,8 @@ FL.levels = FL.levels || {};
 
 /* tiny DOM helper: h('div#id.cls', {attrs, on:{click}}, children) — strings become text nodes */
 FL.h = function (sel, attrs, kids) {
-  const m = sel.match(/^([a-z0-9]+)?(?:#([\w-]+))?((?:\.[\w-]+)*)$/i) || [];
+  const m = sel.match(/^([a-z0-9]+)?(?:#([\w-]+))?((?:\.[\w-]+)*)$/i);
+  if (!m) throw new Error('h(): selector must be tag#id.class, got "' + sel + '"');
   const ns = /^(svg|path|circle|g|line|rect|text|ellipse|polyline|polygon|defs|radialGradient|linearGradient|stop|use|tspan)$/.test(m[1]);
   const el = ns ? document.createElementNS('http://www.w3.org/2000/svg', m[1]) : document.createElement(m[1] || 'div');
   if (m[2]) el.id = m[2];
@@ -88,7 +89,8 @@ FL.shell = (function () {
   function mount(node) { app.innerHTML = ''; app.appendChild(node); window.scrollTo(0, 0); if (FL._stopAll) FL._stopAll(); }
 
   function home() {
-    const total = 14 * P.XP_LEVEL + 14 * 6 * P.XP_CARD;
+    // most XP reachable without bonuses: every stop plus every card after the first
+    const total = C.levels.reduce((t, L) => t + P.XP_LEVEL + ((FL.levels[L.n] || { cards: [1] }).cards.length - 1) * P.XP_CARD, 0);
     const done = S.progress.completed.length;
     const trail = h('div.trail');
     const svg = h('svg.path', { 'aria-hidden': 'true' });
@@ -150,7 +152,7 @@ FL.shell = (function () {
       save: persist,
       done: hooks.done || (() => {}),
       next: hooks.next || (() => {}),
-      xp: (k, key) => { if (key ? P.payOnce(S, key, k) : (S.xp += k, true)) persist(); },
+      xp: (k, key) => { if (P.payOnce(S, key, k)) persist(); }, // key makes each reward one-time
       reduced: reduced(),
       setNextLabel: hooks.setNextLabel || (() => {}),
       refreshNext: hooks.refreshNext || (() => {}),
@@ -263,7 +265,7 @@ FL.shell = (function () {
     const pages = [
       { title: 'Hi. This is a small book you play.', body: '14 short stops, a few minutes each. Drag, flip, steer and write a line or two. No walls of text.' },
       { title: 'Big changes have three phases', phases: true },
-      { title: 'Your answers stay on this phone.', body: 'Nothing is sent anywhere. Every writing prompt can be skipped. Back up your answers any time in Settings.' },
+      { title: 'Your answers stay on this device.', body: 'Nothing is sent anywhere. Every writing prompt can be skipped. Back up your answers any time in Settings.' },
       { title: 'Where the ideas come from', credit: true }
     ];
     let i = 0;
@@ -283,15 +285,22 @@ FL.shell = (function () {
 
   function settings() {
     const themeSeg = h('div.seg', { role: 'group', 'aria-label': 'Theme' }, ['auto', 'dark', 'light'].map(t =>
-      h('button', { 'aria-pressed': String(S.settings.theme === t), on: { click: () => { S.settings.theme = t; persist(); applyTheme(); settings(); } } }, t === 'auto' ? 'Match phone' : t[0].toUpperCase() + t.slice(1))));
+      h('button', { 'aria-pressed': String(S.settings.theme === t), on: { click: () => { S.settings.theme = t; persist(); applyTheme(); settings(); } } }, t === 'auto' ? 'Match device' : t[0].toUpperCase() + t.slice(1))));
     const code = h('textarea#backup.code', { readonly: true, 'aria-label': 'Backup code' });
     code.value = ST.exportCode(S);
     const restore = h('textarea#restore.code', { placeholder: 'Paste a backup code here', 'aria-label': 'Restore code' });
-    let armed = false;
+    let armed = false, restoreArmed = false;
     const eraseBtn = h('button.btn', { style: { color: 'var(--lantern)' }, on: { click: () => {
       if (!armed) { armed = true; eraseBtn.textContent = 'Tap again to erase everything'; return; }
       ST.erase(); S = ST.defaultState(); S.introSeen = true; persist(); applyTheme(); toast('Everything erased'); home();
     } } }, 'Erase all my answers');
+    const restoreBtn = h('button.btn', { on: { click: () => {
+      const st = ST.importCode(restore.value);
+      if (!st) { toast('That code didn’t work'); return; }
+      // restoring replaces every answer, so ask twice like Erase does
+      if (!restoreArmed) { restoreArmed = true; restoreBtn.textContent = 'Tap again to replace all my answers'; return; }
+      S = st; persist(); applyTheme(); toast('Restored'); home();
+    } } }, 'Restore');
     mount(h('div.screen.enter', [
       h('div.top', [h('button.icon-btn', { 'aria-label': 'Back', on: { click: home } }, icon('back')), h('h2', { text: 'Settings' }), h('span', { style: { width: '44px' } })]),
       h('div.panel', [h('h3', { text: 'Theme' }), themeSeg]),
@@ -301,11 +310,7 @@ FL.shell = (function () {
           try { navigator.clipboard.writeText(code.value).then(ok, () => { code.select(); toast('Selected. Copy it from here'); }); }
           catch (e) { code.select(); toast('Selected. Copy it from here'); }
         } } }, 'Copy code')]),
-      h('div.panel.stack', [h('h3', { text: 'Restore from a code' }), restore, h('button.btn', { on: { click: () => {
-        const st = ST.importCode(restore.value);
-        if (!st) { toast('That code didn’t work'); return; }
-        S = st; persist(); applyTheme(); toast('Restored'); home();
-      } } }, 'Restore')]),
+      h('div.panel.stack', [h('h3', { text: 'Restore from a code' }), restore, restoreBtn]),
       h('div.panel.stack', [h('h3', { text: 'Start over' }), eraseBtn]),
       h('div.panel.stack', [h('h3', { text: 'About' }), h('p.muted', { text: C.credit.text }),
         h('a', { href: C.credit.url, target: '_blank', rel: 'noopener', style: { color: 'var(--moon)' }, text: 'Read the original article' }),
@@ -321,7 +326,9 @@ FL.shell = (function () {
     [8, 'q9', C.questions.q9], [8, 'q10', C.questions.q10], [8, 'q11', C.questions.q11],
     [10, 'q12', C.questions.q12], [10, 'q13', 'I am the type of person who…'], [10, 'q14', C.questions.q14],
     [11, 's1', C.questions.s1], [11, 's2', C.questions.s2], [12, 's3', C.questions.s3], [12, 's4', C.questions.s4],
-    [13, 'year', 'This year proves the old pattern is broken by…'], [13, 'month', 'This month must be true…']
+    [13, 'year', 'This year proves the old pattern is broken by…'], [13, 'month', 'This month must be true…'],
+    [13, 'daily.0.text', 'Daily quest 1'], [13, 'daily.1.text', 'Daily quest 2'], [13, 'daily.2.text', 'Daily quest 3'],
+    [14, 'constraints.0', 'Rule 1'], [14, 'constraints.1', 'Rule 2'], [14, 'constraints.2', 'Rule 3']
   ];
   function journal() {
     const list = h('div');
@@ -356,6 +363,8 @@ FL.shell = (function () {
     if (persistent && !ST.save(S)) persistent = false;
     applyTheme();
     if (!persistent) setTimeout(() => toast('Progress won’t be saved in this browser'), 600);
+    // ask the browser not to clear our storage (Safari wipes unused sites after 7 days otherwise)
+    else if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const dev = location.hash.match(/^#dev-level-(\d+)$/);
     if (dev) { const n = +dev[1]; S.introSeen = true; return level(n); }
     if (!S.introSeen) return intro();

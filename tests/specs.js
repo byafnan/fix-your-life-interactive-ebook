@@ -72,8 +72,8 @@
     it('current moves to lowest unfinished', () => {
       let s = d(); [1, 2, 4].forEach(n => s = P.completeLevel(s, n)); eq(s.progress.current, 3);
     });
-    it('setCard persists across save/load', () => {
-      S().save(P.setCard(d(), 6, 3)); eq(S().load().state.progress.cardIndex['6'], 3);
+    it('reachCard position persists across save/load', () => {
+      S().save(P.reachCard(d(), 6, 3)); eq(S().load().state.progress.cardIndex['6'], 3);
       localStorage.removeItem(S().KEY);
     });
     it('endSession rotates prompts and wraps after 9', () => {
@@ -108,7 +108,7 @@
     it('no checkin before any session', () => eq(P.shouldCheckin(d(), '2026-12-08'), false));
     it('input state not mutated', () => {
       const s = freeze(d());
-      P.completeLevel(s, 1); P.setCard(s, 2, 1); P.addXp(s, 5); P.endSession(s, '2026-12-07');
+      P.completeLevel(s, 1); P.endSession(s, '2026-12-07');
       eq(s.xp, 0);
     });
     it('todayStr is YYYY-MM-DD local', () => eq(P.todayStr(new Date(2026, 0, 5)), '2026-01-05'));
@@ -136,11 +136,16 @@
   });
 
   if (FL.shell && FL.shell.validateLevel) describe('content rules', () => {
+    it('h() throws on a selector it cannot read', () => {
+      let threw = false; try { FL.h('textarea.code#x'); } catch (e) { threw = true; }
+      ok(threw, 'class before id must throw'); eq(FL.h('textarea#x.code').id, 'x');
+    });
     it('validateLevel flags adjacent same type', () =>
       ok(FL.shell.validateLevel({ cards: [{ type: 'read', text: 'a' }, { type: 'read', text: 'b' }] }).length > 0));
     it('validateLevel flags 41-word text', () =>
       ok(FL.shell.validateLevel({ cards: [{ type: 'read', text: Array(41).fill('w').join(' ') }] }).length > 0));
     const nums = Object.keys(FL.levels || {}).map(Number).sort((a, b) => a - b);
+    it('all 14 level files loaded', () => eq(nums, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]));
     it('every level passes validateLevel (' + nums.length + ' levels)', () =>
       nums.forEach(n => eq(FL.shell.validateLevel(FL.levels[n]), [], 'L' + n)));
     it('adjacent levels differ in gesture; all unique', () => {
@@ -154,6 +159,17 @@
     it('hitZone', () => {
       const z = { getBoundingClientRect: () => ({ left: 10, top: 10, right: 110, bottom: 60 }) };
       eq(FL.gest.hitZone(50, 30, z), true); eq(FL.gest.hitZone(5, 30, z), false);
+    });
+    it('pinch: lifting one finger does not make the zoom jump', () => {
+      const el = document.createElement('div'); document.body.appendChild(el);
+      let last = 1; FL.gest.pinch(el, { onScale: s => { last = s; } });
+      const fire = (type, id, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: 0, clientY: y, bubbles: true }));
+      fire('pointerdown', 1, 100); fire('pointerdown', 2, 200);
+      fire('pointermove', 1, 0); fire('pointermove', 2, 300); // fingers spread 100 → 300: scale 3
+      fire('pointerup', 2, 300);
+      fire('pointermove', 1, 1); // one finger left, moved 1px
+      el.remove();
+      ok(Math.abs(last - 3) < 0.1, 'scale jumped to ' + last.toFixed(2));
     });
     it('velocity', () => {
       const v = FL.gest._velocity([{ x: 0, y: 100, t: 0 }, { x: 0, y: 50, t: 50 }, { x: 0, y: 0, t: 100 }]);

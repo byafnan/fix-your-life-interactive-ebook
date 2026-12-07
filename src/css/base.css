@@ -3,7 +3,7 @@
    PICTURE the trail itself on home; each level's own large interactive figure
    COLOUR deep pine night ground, pale moon ink, coral lantern accent, moonlight blue for "vision"
    TYPE Fraunces (display) + Inter (text)
-   LAYOUT phone first: one column, sticky level header and footer; on wide screens a centred 560px column */
+   LAYOUT small screens first: one column, sticky level header and footer; on wide screens a centred 560px column */
 :root{
   color-scheme:dark;
   --bg:#0f1c1a;--surface:#172825;--surface-2:#1f332f;--line:#2c4540;

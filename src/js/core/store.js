@@ -1,4 +1,5 @@
 window.FL = window.FL || {};
+/* Saved state: one JSON object in localStorage. Loading merges it over defaultState() and repairs bad data, so the app never crashes on what it finds. */
 FL.store = (function () {
   const KEY = 'fixlife.v1';
 

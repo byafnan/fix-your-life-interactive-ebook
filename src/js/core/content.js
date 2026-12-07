@@ -1,4 +1,5 @@
 window.FL = window.FL || {};
+/* All book text in one place: stop titles, hooks, takeaways, questions and nightly prompts. Ideas paraphrased from Dan Koe, credited in `credit`. */
 FL.content = (function () {
   const levels = [
     { n: 1, act: 1, title: 'You before results', hook: 'Results come from who you are, not just what you do.', takeaway: 'Live like the future you now. The results catch up.' },
