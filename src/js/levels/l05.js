@@ -66,7 +66,7 @@ FL.levels[5] = (function () {
     function done() {
       draw();
       info.textContent = 'You made it. You corrected course ' + corrections + (corrections === 1 ? ' time.' : ' times.');
-      ctx.answers.corrections = corrections; ctx.save(); ctx.xp(10); ctx.done();
+      ctx.answers.corrections = corrections; ctx.save(); ctx.xp(10, 'L5.win'); ctx.done();
     }
     if (ctx.answers.corrections != null) ctx.done();
     FL.anim(frame);

@@ -66,7 +66,7 @@ FL.levels[13] = (function () {
 
   function rings(el, ctx) {
     const P = FL.content.placeholder, A = ctx.answers;
-    const q = A.daily.filter(x => x.text && x.text.trim()).map(x => x.time + ': ' + x.text.trim());
+    const q = A.daily.filter(x => x && x.text && x.text.trim()).map(x => x.time + ': ' + x.text.trim());
     el.appendChild(h('div.stack', [
       h('div.lensrow', [h('i', { style: { borderColor: 'var(--moon)' } }), h('div', [h('small', { text: 'This year' }), h('b.utext', { text: P(A.year) })])]),
       h('div.lensrow', [h('i', { style: { borderColor: 'var(--moon)', width: '28px', height: '28px' } }), h('div', [h('small', { text: 'This month' }), h('b.utext', { text: P(A.month) })])]),

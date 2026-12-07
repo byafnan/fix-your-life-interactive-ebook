@@ -32,6 +32,16 @@
       S().save(s); eq(S().load().state.tomorrow.lastShownDate, '2026-12-07');
       eq(S().importCode(S().exportCode(s)).tomorrow.lastShownDate, '2026-12-07');
     });
+    it('null sections and junk array items are repaired, not loaded', () => {
+      const bad = { version: 1, progress: null, tomorrow: null, answers: { L13: { daily: [null, { text: 'ok', time: 'Morning' }] } } };
+      localStorage.setItem(S().KEY, JSON.stringify(bad));
+      const s = S().load().state;
+      eq(s.progress, S().defaultState().progress); eq(s.tomorrow.checkins, []);
+      eq(s.answers.L13.daily, [{ text: 'ok', time: 'Morning' }]);
+      const s2 = S().importCode(S().exportCode({ version: 1, tomorrow: { checkins: [null, 5, { date: 'd', prompt: 'p', answer: 'a' }] }, progress: { cardIndex: { 3: -1, 4: 'x', 5: 2 } } }));
+      eq(s2.tomorrow.checkins.length, 1); eq(s2.progress.cardIndex, { 5: 2 });
+      localStorage.removeItem(S().KEY);
+    });
     it('storage throwing → save false, load persistent false', () => {
       const g = Storage.prototype.getItem, st = Storage.prototype.setItem;
       Storage.prototype.getItem = () => { throw new Error('blocked'); };
@@ -68,7 +78,7 @@
     });
     it('endSession rotates prompts and wraps after 9', () => {
       let s = d(); const seen = [];
-      for (let i = 0; i < 10; i++) { const r = P.endSession(s, '2026-12-07'); seen.push(r.prompt); s = r.state; }
+      for (let i = 0; i < 10; i++) { const r = P.endSession(s, '2026-12-' + (10 + i)); seen.push(r.prompt); s = r.state; }
       eq(seen[0], P._prompt(0, s)); ok(seen[1] !== seen[0]); eq(seen[9], seen[0]);
     });
     it('shouldCheckin: same day false, next day true, after record false', () => {
@@ -79,6 +89,21 @@
       eq(P.shouldCheckin(s, '2026-12-08'), false);
       eq(s.tomorrow.checkins[0].date, '2026-12-07');
       ok(s.tomorrow.checkins[0].prompt.length > 0);
+    });
+    it('card XP paid once per card even after Back/Next and replay', () => {
+      const s = d();
+      P.reachCard(s, 2, 1); P.reachCard(s, 2, 0); P.reachCard(s, 2, 1); P.reachCard(s, 2, 2);
+      eq(s.xp, 2 * P.XP_CARD); eq(s.progress.cardIndex[2], 2);
+      const done = P.completeLevel(s, 2); P.reachCard(done, 2, 1); P.reachCard(done, 2, 2);
+      eq(done.xp, 2 * P.XP_CARD + P.XP_LEVEL);
+    });
+    it('payOnce pays a keyed reward only once', () => {
+      const s = d();
+      eq(P.payOnce(s, 'L6.bubble.0', 2), true); eq(P.payOnce(s, 'L6.bubble.0', 2), false); eq(s.xp, 2);
+    });
+    it('endSession twice the same day keeps the same prompt', () => {
+      const a = P.endSession(d(), '2026-12-07'); const b = P.endSession(a.state, '2026-12-07');
+      eq(b.prompt, a.prompt); eq(b.state.tomorrow.promptIndex, a.state.tomorrow.promptIndex);
     });
     it('no checkin before any session', () => eq(P.shouldCheckin(d(), '2026-12-08'), false));
     it('input state not mutated', () => {

@@ -10,6 +10,19 @@ FL.progress = (function () {
   }
   function addXp(state, k) { const s = clone(state); s.xp += k; return s; }
 
+  /* mutating helpers for the live session state */
+  function reachCard(state, n, i) {
+    const pr = state.progress; pr.maxCard = pr.maxCard || {};
+    pr.cardIndex[n] = i;
+    if (i > (pr.maxCard[n] || 0)) { state.xp += XP_CARD * (i - (pr.maxCard[n] || 0)); pr.maxCard[n] = i; }
+    return state;
+  }
+  function payOnce(state, key, k) {
+    state.xpKeys = state.xpKeys || {};
+    if (state.xpKeys[key]) return false;
+    state.xpKeys[key] = 1; state.xp += k; return true;
+  }
+
   function completeLevel(state, n) {
     const s = clone(state);
     if (!s.progress.completed.includes(n)) { s.progress.completed.push(n); s.xp += XP_LEVEL; }
@@ -31,6 +44,7 @@ FL.progress = (function () {
 
   function endSession(state, today) {
     const s = clone(state);
+    if (s.tomorrow.lastShownDate === today && s.tomorrow.lastPrompt) return { state: s, prompt: s.tomorrow.lastPrompt };
     const prompt = _prompt(s.tomorrow.promptIndex, s);
     s.tomorrow.promptIndex = (s.tomorrow.promptIndex + 1) % ((FL.content && FL.content.prompts || []).length || 1);
     s.tomorrow.lastShownDate = today;
@@ -56,5 +70,5 @@ FL.progress = (function () {
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
 
-  return { XP_LEVEL, XP_CARD, LEVELS, isUnlocked, setCard, addXp, completeLevel, endSession, shouldCheckin, recordCheckin, todayStr, _prompt };
+  return { XP_LEVEL, XP_CARD, LEVELS, isUnlocked, setCard, addXp, reachCard, payOnce, completeLevel, endSession, shouldCheckin, recordCheckin, todayStr, _prompt };
 })();

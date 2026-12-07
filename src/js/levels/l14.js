@@ -5,7 +5,7 @@ FL.levels[14] = (function () {
 
   function ringData(st) {
     const P = FL.content.placeholder, A = st.answers;
-    const daily = (A.L13.daily || []).filter(q => q.text && q.text.trim()).map(q => q.text.trim());
+    const daily = (A.L13.daily || []).filter(q => q && q.text && q.text.trim()).map(q => q.text.trim());
     const rules = (A.L14.constraints || []).filter(x => x && x.trim());
     return [
       { label: 'At stake', text: P(A.L12.s3), col: 'var(--lantern)' },
@@ -56,7 +56,7 @@ FL.levels[14] = (function () {
       if (i !== locked) return;
       const c = circles[i]; c.classList.remove('waiting'); c.classList.add('locked'); c.setAttribute('tabindex', -1);
       list.appendChild(h('div.lensrow', [h('i', { style: { borderColor: data[i].col } }), h('div', [h('small', { text: data[i].label }), h('b.utext', { text: data[i].text })])]));
-      locked++; ctx.xp(2);
+      ctx.xp(2, 'L14.ring.' + i); locked++;
       if (locked < data.length) FL.later(() => show(locked), ctx.reduced ? 0 : 250);
       else { caption.firstChild.textContent = 'All six rings locked'; caption.lastChild.textContent = 'This is your game.'; ctx.done(); }
     };
@@ -76,7 +76,6 @@ FL.levels[14] = (function () {
       const url = cv.toDataURL('image/png');
       wrap.appendChild(h('img', { src: url, alt: 'Your game sheet wallpaper' }));
       wrap.appendChild(h('p.muted', { text: 'Long-press the image to save it, then set it as your wallpaper.' }));
-      wrap.appendChild(h('a.btn', { href: url, download: 'my-game.png' }, 'Download image'));
     } catch (e) { wrap.appendChild(h('p.muted', { text: 'Couldn’t draw the image here, but your answers are safe in the journal.' })); }
     return wrap;
   }

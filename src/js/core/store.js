@@ -5,8 +5,9 @@ FL.store = (function () {
   function defaultState() {
     return {
       version: 1,
-      progress: { completed: [], current: 1, cardIndex: {} },
+      progress: { completed: [], current: 1, cardIndex: {}, maxCard: {} },
       xp: 0,
+      xpKeys: {},
       answers: {
         L1: { now: [], becoming: [] },
         L2: { behavior: '', hiddenGoal: '' },
@@ -34,6 +35,7 @@ FL.store = (function () {
     for (const k of Object.keys(over)) {
       const b = base[k], o = over[k];
       if (isObj(b) && isObj(o)) out[k] = merge(b, o);
+      else if (b && typeof b === 'object' && (o === null || o === undefined)) continue; // null section → keep default
       else if (b !== undefined && b !== null && o !== undefined && o !== null && (typeof b !== typeof o || Array.isArray(b) !== Array.isArray(o))) continue; // wrong type → keep default
       else out[k] = o;
     }
@@ -41,7 +43,16 @@ FL.store = (function () {
   }
   function fromRaw(obj) {
     if (!isObj(obj) || obj.version !== 1) return null;
-    return merge(defaultState(), obj);
+    const s = merge(defaultState(), obj);
+    // repair junk that would crash renderers
+    const objs = a => (Array.isArray(a) ? a.filter(isObj) : []);
+    s.tomorrow.checkins = objs(s.tomorrow.checkins);
+    s.answers.L13.daily = objs(s.answers.L13.daily);
+    const ints = m => { const o = {}; Object.keys(m || {}).forEach(k => { if (Number.isInteger(m[k]) && m[k] >= 0) o[k] = m[k]; }); return o; };
+    s.progress.cardIndex = ints(s.progress.cardIndex); s.progress.maxCard = ints(s.progress.maxCard);
+    s.progress.completed = s.progress.completed.filter(n => Number.isInteger(n) && n >= 1 && n <= 14);
+    if (!Number.isInteger(s.xp) || s.xp < 0) s.xp = 0;
+    return s;
   }
 
   function load() {

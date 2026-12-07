@@ -45,7 +45,7 @@ FL.levels[8] = (function () {
       return g;
     });
     function drop(i, g) {
-      A.removed.push(i); ctx.save(); ctx.xp(3);
+      A.removed.push(i); ctx.save(); ctx.xp(3, 'L8.piece.' + i);
       box.innerHTML = '';
       const anim = g.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + (i - 1) * 30 + 'px,220px) rotate(' + (i % 2 ? -40 : 35) + 'deg)', opacity: 0 }],
         { duration: ctx.reduced ? 200 : 520, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });

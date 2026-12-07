@@ -18,7 +18,7 @@ FL.levels[6] = (function () {
       inp.addEventListener('input', () => { A.complaints[i] = inp.value; ctx.save(); label(); });
       label();
       if (A.inflated[i]) setP(1);
-      FL.gest.hold(bub, { ms: 1200, onProgress: p => { if (!A.inflated[i]) setP(p); }, onComplete: () => { A.inflated[i] = true; setP(1); ctx.save(); ctx.xp(2); upd(); } });
+      FL.gest.hold(bub, { ms: 1200, onProgress: p => { if (!A.inflated[i]) setP(p); }, onComplete: () => { A.inflated[i] = true; setP(1); ctx.save(); ctx.xp(2, 'L6.bubble.' + i); upd(); } });
       return h('div.brow', [inp, h('div.bwrap', bub)]);
     })));
     el.appendChild(status); upd();

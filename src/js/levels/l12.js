@@ -46,9 +46,10 @@ FL.levels[12] = (function () {
         tray.appendChild(chip);
       });
       btn.addEventListener('click', () => {
+        btn.disabled = true;
         A[field] = ta.value.trim(); ctx.save();
         plate.classList.add('squeeze');
-        FL.later(() => { line.hidden = false; line.textContent = A[field]; ctx.xp(5); ctx.done(); }, ctx.reduced ? 50 : 650);
+        FL.later(() => { line.hidden = false; line.textContent = A[field]; ctx.xp(5, 'L12.' + field); ctx.done(); }, ctx.reduced ? 50 : 650);
       });
       el.appendChild(tray); el.appendChild(plate);
       el.appendChild(h('div.write', [h('label', { for: ta.id, text: FL.content.questions[field] }), ta, count]));

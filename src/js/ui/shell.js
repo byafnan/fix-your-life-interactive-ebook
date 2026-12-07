@@ -88,7 +88,6 @@ FL.shell = (function () {
   function mount(node) { app.innerHTML = ''; app.appendChild(node); window.scrollTo(0, 0); if (FL._stopAll) FL._stopAll(); }
 
   function home() {
-    location.hash = '';
     const total = 14 * P.XP_LEVEL + 14 * 6 * P.XP_CARD;
     const done = S.progress.completed.length;
     const trail = h('div.trail');
@@ -151,7 +150,7 @@ FL.shell = (function () {
       save: persist,
       done: hooks.done || (() => {}),
       next: hooks.next || (() => {}),
-      xp: k => { S.xp += k; persist(); },
+      xp: (k, key) => { if (key ? P.payOnce(S, key, k) : (S.xp += k, true)) persist(); },
       reduced: reduced(),
       setNextLabel: hooks.setNextLabel || (() => {}),
       refreshNext: hooks.refreshNext || (() => {}),
@@ -163,7 +162,8 @@ FL.shell = (function () {
     const def = FL.levels[n]; const meta = C.levels[n - 1];
     if (!def) { toast('This stop is still being built'); return; }
     const cards = def.cards;
-    let idx = Math.min(S.progress.cardIndex[n] || 0, cards.length - 1);
+    const saved = S.progress.cardIndex[n];
+    let idx = Number.isInteger(saved) && saved > 0 ? Math.min(saved, cards.length - 1) : 0;
     let isDone = false, labelFn = null;
     const dots = h('div.dots', cards.map(() => h('i')));
     const body = h('div.lv-body');
@@ -176,8 +176,7 @@ FL.shell = (function () {
     function go(i) {
       if (i < 0) return;
       if (i >= cards.length) return finish();
-      if (i > idx && !(S.progress.cardIndex[n] > i - 1)) S.xp += P.XP_CARD;
-      idx = i; S.progress.cardIndex[n] = idx; persist();
+      idx = i; P.reachCard(S, n, idx); persist();
       render();
     }
     function render() {
@@ -225,7 +224,6 @@ FL.shell = (function () {
     });
     body.addEventListener('pointerup', e => { if (sx != null && sx - e.clientX > 60 && isDone) go(idx + 1); sx = null; });
     mount(view);
-    location.hash = 'level/' + n;
     render();
   }
 
@@ -244,6 +242,8 @@ FL.shell = (function () {
   }
 
   function tomorrow() {
+    // a check-in still owed from an earlier night comes first, or it would be lost
+    if (P.shouldCheckin(S, P.todayStr())) return checkin(tomorrow);
     const r = P.endSession(S, P.todayStr());
     commit(r.state);
     mount(h('div.night.enter', [moonSvg(), h('div.muted', { text: 'Carry this into tomorrow' }), h('div.q', { text: r.prompt }),
@@ -251,9 +251,9 @@ FL.shell = (function () {
       h('button.btn.primary', { on: { click: home } }, 'Good night')]));
   }
 
-  function checkin() {
+  function checkin(after) {
     const ta = h('textarea.field', { id: 'checkin', placeholder: 'Anything you noticed, even one word…', style: { minHeight: '110px' } });
-    const finish = ans => { commit(P.recordCheckin(S, P.todayStr(), ans)); if (ans.trim()) toast('Saved to your journal'); home(); };
+    const finish = ans => { commit(P.recordCheckin(S, P.todayStr(), ans)); if (ans.trim()) toast('Saved to your journal'); (after || home)(); };
     mount(h('div.night.enter', [h('div.muted', { text: 'Welcome back. Yesterday’s question' }), h('div.q', { text: S.tomorrow.lastPrompt }),
       h('label.sr', { for: 'checkin', text: 'What did you notice?' }), ta,
       h('div.row', { style: { justifyContent: 'center' } }, [h('button.btn.ghost', { on: { click: () => finish('') } }, 'Skip'), h('button.btn.primary', { on: { click: () => finish(ta.value) } }, 'Save')])]));
@@ -356,7 +356,7 @@ FL.shell = (function () {
     if (persistent && !ST.save(S)) persistent = false;
     applyTheme();
     if (!persistent) setTimeout(() => toast('Progress won’t be saved in this browser'), 600);
-    const dev = location.hash.match(/^#dev\/level\/(\d+)/);
+    const dev = location.hash.match(/^#dev-level-(\d+)$/);
     if (dev) { const n = +dev[1]; S.introSeen = true; return level(n); }
     if (!S.introSeen) return intro();
     if (P.shouldCheckin(S, P.todayStr())) return checkin();

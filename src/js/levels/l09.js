@@ -57,7 +57,7 @@ FL.levels[9] = (function () {
       FL.later(() => { lantern.hidden = true; anim.cancel(); lantern.lastChild.textContent = ''; }, dur + 30);
       if (!ctx.reduced) FL.later(() => burst(x, Math.max(20, y - 150)), 700);
       const next = _release(ctx.state); ctx.state.regretReleasedCount = next.regretReleasedCount; ctx.save();
-      released++; ctx.xp(3);
+      released++; if (next.regretReleasedCount <= 3) ctx.xp(3, 'L9.r' + next.regretReleasedCount);
       hint.textContent = released === 1 ? 'Gone. Not saved anywhere. Another one, or tap Next.' : released + ' released tonight. Not saved anywhere.';
       ctx.done();
     }

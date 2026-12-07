@@ -47,7 +47,7 @@ FL.levels[3] = (function () {
       }
       label.textContent = 'Loop broken'; sub.textContent = 'You caught the defense.';
       hint.textContent = 'That’s the spot. When you feel the urge to protect who you’ve been, pause there.';
-      ctx.xp(10); ctx.done();
+      ctx.xp(10, 'L3.break'); ctx.done();
     }
     function attempt(onArc) {
       if (broken) return;
