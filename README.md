@@ -19,6 +19,7 @@ It works on phones, tablets and computers, with touch, mouse or keyboard.
 - **Your answers stay on your device.** They are saved in the browser's local storage, and nothing is sent anywhere. The only network request is for the fonts.
 - **Each browser keeps its own copy.** A phone and a laptop don't share answers. To move them, copy the code in **Settings → Back up**, then paste it into **Settings → Restore** on the other device.
 - **Back up now and then.** A browser can clear site data. Safari, for example, clears a site you haven't opened for 7 days unless it's on the Home Screen. The book asks the browser to keep its data, but a backup code is the only guarantee.
+- **Starting again.** **Reset everything**, at the end of the trail, erases every answer and all XP and progress. It asks twice before it does anything.
 - **Released regrets (stop 9) are never stored.** Only a count is kept.
 
 ## Develop

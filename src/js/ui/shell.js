@@ -135,7 +135,8 @@ FL.shell = (function () {
       h('div.hero', [h('h1', { text: 'Fix Your Life' }), h('p', { text: done === 14 ? 'Every stop lit. Your game is ready.' : done ? done + ' of 14 stops lit. Pick up where you left off.' : '14 short stops, a few minutes each. Best read in bed, one or two a night.' })]),
       h('div.xp', [h('div.xp-bar', h('i', { style: { width: pct + '%' } })), h('span', { text: S.xp + ' XP' })]),
       trail,
-      S.progress.completed.includes(14) ? h('button.btn.primary.mygame', { on: { click: () => FL.levels[14] && FL.levels[14].showGame ? FL.levels[14].showGame(ctxFor(14)) : null } }, 'Open my game sheet') : null
+      S.progress.completed.includes(14) ? h('button.btn.primary.mygame', { on: { click: () => FL.levels[14] && FL.levels[14].showGame ? FL.levels[14].showGame(ctxFor(14)) : null } }, 'Open my game sheet') : null,
+      done || S.xp ? h('button.btn.ghost.reset-all', { on: { click: resetAll } }, 'Reset everything') : null
     ]);
     mount(view);
     requestAnimationFrame(draw);
@@ -281,6 +282,13 @@ FL.shell = (function () {
       mount(h('div.night.enter', [i === 0 ? lanternSvg() : null].concat(kids)));
     };
     show();
+  }
+
+  // Asks twice, because it can't be undone.
+  function resetAll() {
+    if (!confirm('Reset everything? All your answers, XP and progress will be erased, and you will start again from stop 1.')) return;
+    if (!confirm('Are you really sure? This can’t be undone. To keep a copy, press Cancel and back up your answers in Settings first.')) return;
+    ST.erase(); S = ST.defaultState(); S.introSeen = true; persist(); applyTheme(); toast('Everything reset'); home();
   }
 
   function settings() {
